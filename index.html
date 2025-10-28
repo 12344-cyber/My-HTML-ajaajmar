@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a237e">
+    <meta name="description" content="النظام المتكامل لخط الرمل الإدريسي - أداة متكاملة لرسم خط الرمل واستخراج البيوت الإدريسية وقراءة النتائج">
+    <title>النظام المتكامل لخط الرمل الإدريسي</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #ffd700;
+            --light-bg: #f8f8f8;
+            --card-bg: #fff;
+            --success: #1b7a1b;
+            --failure: #b31b1b;
+            --neutral: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--light-bg);
+            color: #333;
+            direction: rtl;
+            text-align: right;
+            line-height: 1.6;
+            padding: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .dark-mode {
+            --light-bg: #121212;
+            --card-bg: #1e1e1e;
+            --primary: #3949ab;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            color: #e0e0e0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: var(--secondary);
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 0;
+            position: relative;
+        }
+        
+        .header-controls {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-controls button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            font-size: 16px;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: var(--primary);
+            border-radius: 0;
+            overflow: hidden;
+            margin-bottom: 0;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            text-align: center;
+            background-color: var(--primary);
+            color: var(--secondary);
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .tab:hover {
+            background-color: #283593;
+        }
+        
+        .tab.active {
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .intro-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border-right: 4px solid var(--primary);
+        }
+        
+        .dark-mode .intro-section {
+            background-color: #2a3b4d;
+        }
+        
+        .intro-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .intro-section ul {
+            margin-right: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .intro-section li {
+            margin-bottom: 8px;
+        }
+        
+        .warning-box {
+            background-color: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .dark-mode .warning-box {
+            background-color: #3e3a2a;
+            border-color: #b3a642;
+        }
+        
+        .steps-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .step-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: #e8eaf6;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .dark-mode .step-card {
+            background-color: #2d3748;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            margin-bottom: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        
+        .cell {
+            background: var(--card-bg);
+            border: 1px solid #e3d9c8;
+            border-radius: 8px;
+            padding: 8px;
+            min-height: 84px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        
+        .cell:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .line-btn {
+            width: 100%;
+            padding: 8px 6px;
+            border-radius: 6px;
+            border: 0;
+            background: #f6e8cf;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .dark-mode .line-btn {
+            background: #3a3a3a;
+            color: #e0e0e0;
+        }
+        
+        .line-btn:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+        
+        .dots {
+            height: 34px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+            opacity: 1;
+            transform: scale(1);
+            animation: dotAppear 0.3s;
+        }
+        
+        .dark-mode .dot {
+            background: #e0e0e0;
+        }
+        
+        @keyframes dotAppear {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .result {
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        #resultsBox {
+            margin-top: 18px;
+            font-size: 16px;
+            text-align: center;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e3d9c8;
+        }
+        
+        .dark-mode #resultsBox {
+            background-color: #2a2a2a;
+            border-color: #444;
+        }
+        
+        #reset {
+            margin-top: 14px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 0;
+            background: #ffd580;
+            cursor: pointer;
+            font-weight: 700;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s;
+        }
+        
+        .dark-mode #reset {
+            background: #b38b4d;
+            color: #fff;
+        }
+        
+        #reset:hover {
+            background: #ffc966;
+        }
+        
+        .res-1 { color: var(--success); }
+        .res-2 { color: var(--failure); }
+        
+        .extraction-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .input-grid input {
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            font-size: 18px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: var(--card-bg);
+            color: inherit;
+        }
+        
+        .dark-mode .input-grid input {
+            border-color: #555;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons button {
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .action-buttons button:hover {
+            background-color: #283593;
+        }
+        
+        .extraction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: #00008b;
+            color: var(--secondary);
+            overflow-x: auto;
+            display: block;
+        }
+        
+        .extraction-table th, .extraction-table td {
+            border: 2px solid var(--secondary);
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .reading-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: inherit;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+            text-align: right;
+            direction: rtl;
+            background: var(--card-bg);
+            color: inherit;
+        }
+        
+        .dark-mode .input-group input, .dark-mode .input-group select {
+            border-color: #555;
+        }
+        
+        .auto-calculated {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+        
+        .dark-mode .auto-calculated {
+            background-color: #3a3a3a;
+            color: #aaa;
+        }
+        
+        .reading-button {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .reading-button:hover {
+            background-color: #1558b3;
+        }
+        
+        #reading-result {
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            background-color: #e8f0fe;
+            line-height: 1.8;
+        }
+        
+        .dark-mode #reading-result {
+            background-color: #2a3b4d;
+            border-color: #3949ab;
+        }
+        
+        .rule-box {
+            background-color: #e6e6e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--primary);
+        }
+        
+        .dark-mode .rule-box {
+            background-color: #3a3a3a;
+        }
+        
+        .rule-box h3 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+        
+        .success { color: var(--success); font-weight: bold; }
+        .failure { color: var(--failure); font-weight: bold; }
+        .neutral { color: var(--neutral); font-weight: bold; }
+        
+        .data-transfer {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px dashed #4caf50;
+        }
+        
+        .dark-mode .data-transfer {
+            background-color: #2d3a2d;
+            border-color: #4caf50;
+        }
+        
+        .data-transfer button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 14px;
+        }
+        
+        .data-transfer button:hover {
+            background-color: #388e3c;
+        }
+        
+        .shape-analysis {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-right: 3px solid var(--primary);
+        }
+        
+        .dark-mode .shape-analysis {
+            background: #3a3a3a;
+        }
+        
+        .shape-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        /* الأنماط الجديدة للتبويب الجديد */
+        .days-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .days-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .days-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: right;
+        }
+        
+        .dark-mode .days-table td {
+            border-bottom: 1px solid #444;
+        }
+        
+        .days-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .dark-mode .days-table tr:nth-child(even) {
+            background-color: #2a2a2a;
+        }
+        
+        .days-table tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .dark-mode .days-table tr:hover {
+            background-color: #3a3a3a;
+        }
+        
+        .day-status {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        .status-good {
+            background-color: var(--success);
+        }
+        
+        .status-bad {
+            background-color: var(--failure);
+        }
+        
+        .status-ok {
+            background-color: #ffa500;
+        }
+        
+        .status-variable {
+            background-color: #9370db;
+        }
+        
+        .current-date {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px solid #1a73e8;
+        }
+        
+        .dark-mode .current-date {
+            background-color: #2a3b4d;
+            border-color: #1a73e8;
+        }
+        
+        .current-date h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .times-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .times-card {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .dark-mode .times-card {
+            background-color: #2a2a2a;
+        }
+        
+        .times-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .times-card ul {
+            list-style-type: none;
+            padding-right: 0;
+        }
+        
+        .times-card li {
+            margin-bottom: 10px;
+            padding-right: 15px;
+            position: relative;
+        }
+        
+        .times-card li:before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            right: 0;
+        }
+        
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .dark-mode .progress-container {
+            background-color: #3a3a3a;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--primary);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .steps-container {
+                flex-direction: column;
+            }
+            
+            .days-table {
+                font-size: 14px;
+            }
+            
+            .days-table th, .days-table td {
+                padding: 8px 5px;
+            }
+            
+            .times-container {
+                flex-direction: column;
+            }
+            
+            .header-controls {
+                position: static;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-controls">
+            <button id="darkModeToggle" title="تبديل الوضع الليلي">🌙</button>
+            <button id="fontSizeToggle" title="تبديل حجم الخط">A</button>
+        </div>
+        <h1>🔮 النظام المتكامل لخط الرمل الإدريسي</h1>
+        <p class="description">أداة متكاملة لرسم خط الرمل واستخراج البيوت الإدريسية وقراءة النتائج وفق القواعد الأصلية</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab active" onclick="openTab('tab0')">المقدمة والشروط</button>
+        <button class="tab" onclick="openTab('tab1')">1. خط الرمل</button>
+        <button class="tab" onclick="openTab('tab2')">2. استخراج البيوت</button>
+        <button class="tab" onclick="openTab('tab3')">3. القراءة والتفسير</button>
+        <button class="tab" onclick="openTab('tab4')">4. الأوقات والمواسم</button>
+    </div>
+
+    <!-- قسم المقدمة والشروط -->
+    <div id="tab0" class="tab-content active">
+        <h2>🔮 مقدمة في علم خط الرمل الإدريسي</h2>
+        
+        <div class="intro-section">
+            <h3>📜 النية والشروط</h3>
+            <p>قبل البدء في استخدام النظام، يجب مراعاة ما يلي:</p>
+            <ul>
+                <li><strong>النية الصادقة:</strong> يجب أن تكون النية خالصة لله تعالى وطلب المعرفة والهداية</li>
+                <li><strong>الطهارة:</strong> يُستحب الوضوء قبل البدء في عملية الرمل</li>
+                <li><strong>التركيز:</strong> يجب أن يكون الذهن صافياً وخالياً من المشتتات</li>
+                <li><strong>الوقت المناسب:</strong> يُفضل اختيار وقت الهدوء والصفاء الذهني</li>
+                <li><strong>عدم السخرية:</strong> يجب التعامل مع العلم بجدية واحترام</li>
+            </ul>
+            
+            <div class="warning-box">
+                <h4>⚠️ تنبيه هام</h4>
+                <p>هذا النظام هو أداة مساعدة لفهم أساسيات علم الرمل الإدريسي، ولا يغني عن الدراسة المتخصصة تحت إشراف علماء متخصصين في هذا المجال.</p>
+            </div>
+        </div>
+        
+        <div class="intro-section">
+            <h3>🔄 طريقة استخدام النظام</h3>
+            <p>يتكون النظام من أربع مراحل رئيسية:</p>
+            
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>المقدمة والشروط</h4>
+                    <p>قراءة الشروط والنية الصحيحة قبل البدء</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>خط الرمل</h4>
+                    <p>رسم 16 خطاً بالنقر على الأزرار بالترتيب</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>استخراج البيوت</h4>
+                    <p>تحويل الخطوط إلى بيوت إدريسية وحساب الشواهد والقاضي</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>القراءة والتفسير</h4>
+                    <p>تحليل النتائج وفق القواعد الإدريسية المعتمدة</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="intro-section">
+            <h3>📖 نبذة عن علم الرمل الإدريسي</h3>
+            <p>يعتبر علم الرمل من العلوم القديمة التي تعتمد على تحليل الأشكال والرموز المستمدة من نقاط وخطوط تُرسم على الرمال. وقد طور الإمام الإدريسي هذا العلم وأضاف إليه قواعد ومنهجية واضحة.</p>
+            <p>يتميز النظام الإدريسي بدقته واعتماده على قواعد رياضية ومنطقية في تحليل النتائج وقراءة الدلالات.</p>
+        </div>
+    </div>
+
+    <!-- قسم خط الرمل -->
+    <div id="tab1" class="tab-content">
+        <h2>🔮 رسم خط الرمل</h2>
+        <p>انقر على الأزرار بالترتيب لرسم النقاط (من 1 إلى 16). بعد الانتهاء، انتقل إلى قسم استخراج البيوت.</p>
+        
+        <div class="progress-container">
+            <div id="drawingProgress" class="progress-bar"></div>
+        </div>
+        
+        <div class="grid" id="grid"></div>
+        <div id="resultsBox">النتائج: <span id="seq">- | - | - | - | - | - | - | - | - | - | - | - | - | - | - | -</span></div>
+        <button id="reset">مسح الكل وإعادة البدء</button>
+        
+        <div class="data-transfer">
+            <p>بعد اكتمال رسم الخط، انقل النتائج إلى قسم استخراج البيوت:</p>
+            <button onclick="transferToExtraction()">نقل النتائج إلى استخراج البيوت</button>
+        </div>
+    </div>
+
+    <!-- قسم استخراج البيوت -->
+    <div id="tab2" class="tab-content">
+        <h2>🟦 استخراج البيوت الإدريسية</h2>
+        <p>أدخل 16 رقمًا (1 أو 2) سطرًا بسطر، أو استخدم نتائج خط الرمل:</p>
+        
+        <div class="extraction-container">
+            <div class="input-grid" id="extractionInputs">
+                <!-- سيتم ملؤها بالجافاسكريبت -->
+            </div>
+            
+            <div class="action-buttons">
+                <button onclick="extractHouses()">استخراج البيوت</button>
+                <button onclick="downloadExtraction()">تنزيل النتيجة</button>
+                <button onclick="saveToLocalStorage()">حفظ محلياً</button>
+                <button onclick="loadFromLocalStorage()">تحميل محفوظ</button>
+            </div>
+            
+            <div id="extractionResult"></div>
+            
+            <div class="data-transfer">
+                <p>بعد استخراج البيوت، انقل النتائج إلى قسم القراءة:</p>
+                <button onclick="transferToReading()">نقل النتائج إلى القراءة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم القراءة والتفسير -->
+    <div id="tab3" class="tab-content">
+        <h2>📖 القراءة والتفسير</h2>
+        
+        <div class="rule-box">
+            <h3>🟤 قاعدة صدق الخط الإدريسي الأصلي</h3>
+            <p><strong>القاعدة:</strong> إذا كان القاضي يشبه أحد الشاهدين أو كليهما (مطابقة في 3 خانات أو 4) → الخط <span class="success">صادق</span>.</p>
+        </div>
+
+        <div class="rule-box">
+            <h3>🟢 قاعدة الإجابة بنعم أو لا</h3>
+            <p><strong>القاعدة:</strong> إذا وُجد تشابه (3 أو 4 خانات مطابقة) بين القاضي وأحد الشاهدين → الإجابة <span class="success">نعم</span>، وإلا → الإجابة <span class="failure">لا</span>.</p>
+        </div>
+        
+        <div class="reading-container">
+            <div class="input-group">
+                <label for="judgeShape">شكل القاضي (4 أرقام 1 أو 2):</label>
+                <input type="text" id="judgeShape" maxlength="4" placeholder="سيتم نقله تلقائياً" class="auto-calculated" readonly>
+            </div>
+            
+            <div class="input-group">
+                <label for="witnessRShape">شكل الشاهد الأيمن (4 أرقام 1 أو 2):</label>
+                <input type="text" id="witnessRShape" maxlength="4" placeholder="سيتم نقله تلقائياً" class="auto-calculated" readonly>
+            </div>
+            
+            <div class="input-group">
+                <label for="witnessLShape">شكل الشاهد الأيسر (4 أرقام 1 أو 2):</label>
+                <input type="text" id="witnessLShape" maxlength="4" placeholder="سيتم نقله تلقائياً" class="auto-calculated" readonly>
+            </div>
+
+            <button class="reading-button" onclick="readRamlLine()">إجراء القراءة</button>
+
+            <div id="reading-result">سيظهر التحليل والقراءة التفصيلية هنا...</div>
+        </div>
+    </div>
+
+    <!-- القسم الجديد: الأوقات والمواسم -->
+    <div id="tab4" class="tab-content">
+        <h2>🕰️ الأوقات والمواسم في علم الرمل الإدريسي</h2>
+        
+        <div class="current-date">
+            <h3>📅 التاريخ الحالي</h3>
+            <p id="currentDate">جاري تحميل التاريخ...</p>
+            <p id="hijriDate">جاري تحميل التاريخ الهجري...</p>
+        </div>
+        
+        <div class="intro-section">
+            <h3>🧭 جدول الأيام الرملية</h3>
+            <p>يختلف صدق الرمل ودقته باختلاف الأيام، وفيما يلي جدول يوضح حالة الرمل في كل يوم:</p>
+            
+            <table class="days-table">
+                <thead>
+                    <tr>
+                        <th>اليوم</th>
+                        <th>حالة الرمل</th>
+                        <th>التفسير الروحاني</th>
+                        <th>أنسب ما يُسأل فيه</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>السبت</strong> <span class="day-status status-bad"></span></td>
+                        <td>🔴 يكذب في أغلب المسائل</td>
+                        <td>يوم زحل، ثقيل بارد، يغلب عليه النحس والاختبار، ويعطي نتائج مقلوبة.</td>
+                        <td>لا يُستعمل إلا لمسائل الفقر أو العزلة أو العداوة.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الأحد</strong> <span class="day-status status-ok"></span></td>
+                        <td>🟡 صادق</td>
+                        <td>يوم الشمس، نور وسلطان، تظهر فيه الأسرار بوضوح.</td>
+                        <td>مسائل الرزق، السلطان، الهيبة، المشاريع الجديدة.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الإثنين</strong> <span class="day-status status-good"></span></td>
+                        <td>🟢 صادق جدًا</td>
+                        <td>يوم القمر، لين لطيف، يتجاوب مع نية السائل سريعًا.</td>
+                        <td>مسائل الزواج، القبول، الحظ، والعواطف.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الثلاثاء</strong> <span class="day-status status-variable"></span></td>
+                        <td>🟠 متقلّب</td>
+                        <td>يوم المريخ، كثير النار والخصام، يصدق أحيانًا ويكذب أخرى.</td>
+                        <td>مسائل الحرب، الخصومة، الشجاعة، لا يُستحب في الرزق.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الأربعاء</strong> <span class="day-status status-bad"></span></td>
+                        <td>⚫ يكذب</td>
+                        <td>يوم عطارد، يوم التردد والتقلب، خاصة إذا كان آخر الشهر القمري.</td>
+                        <td>يُتجنب إلا إذا كان للسحر أو الكتابة أو التوبة.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الخميس</strong> <span class="day-status status-good"></span></td>
+                        <td>🟢 صادق ومبارك</td>
+                        <td>يوم المشتري، يوم السعادة والنور، أصدق الأيام الرملية.</td>
+                        <td>مسائل الرزق، الصلح، التجارة، السفر.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الجمعة</strong> <span class="day-status status-ok"></span></td>
+                        <td>🟣 صادق قبل الزوال فقط</td>
+                        <td>يوم الزهرة، رحمة ونور، لكن بعد الزوال تغلب الأسرار السماوية وتختلط الأنوار.</td>
+                        <td>مسائل الزواج، القبول، الحُب، والجمال.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="times-container">
+            <div class="times-card">
+                <h3>🕰️ أوقات يُكره فيها الضرب</h3>
+                <ul>
+                    <li><strong>عند طلوع الشمس أو غروبها:</strong> لأن النور يكون منقسمًا غير مستقر.</li>
+                    <li><strong>وقت الأذان:</strong> لأن الروح الرملية تتشتت مع نداء السماء.</li>
+                    <li><strong>أثناء الكسوف أو الخسوف:</strong> انقطاع النور الفلكي.</li>
+                    <li><strong>في المطر أو الرياح الشديدة:</strong> اضطراب العناصر.</li>
+                    <li><strong>ليالي العيدين:</strong> فرح سماوي، لا كشف فيه.</li>
+                </ul>
+            </div>
+            
+            <div class="times-card">
+                <h3>🌿 أفضل الأوقات</h3>
+                <ul>
+                    <li><strong>أفضل وقت:</strong> الخميس ضحىً أو بعد العصر بساعة.</li>
+                    <li><strong>أفضل حال:</strong> طهارة كاملة + نية صافية + جلوس على تراب هادئ.</li>
+                    <li><strong>وأصدق الضربات:</strong> ما كان في سكينة وذكر خفيف قبل الشروع.</li>
+                    <li><strong>أفضل الشهور:</strong> الربيع وأوائل الخريف.</li>
+                    <li><strong>أفضل الأوقات الفلكية:</strong> عندما يكون القمر في منازل الحظ السعيد.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="warning-box">
+            <h4>⚠️ تنبيه هام</h4>
+            <p>هذه الأوقات هي إرشادات عامة من كتب الرمل التقليدية، والأهم من ذلك كله هو النية الصادقة والطهارة الروحية. قد يختلف التطبيق حسب الحالة والظروف الخاصة بكل سائل.</p>
+        </div>
+    </div>
+</div>
+
+<button id="installButton" class="install-btn">📲 تثبيت التطبيق</button>
+
+<script>
+// ========== المتغيرات العامة ==========
+let ramlResults = new Array(16).fill(null); // نتائج خط الرمل
+let extractionData = {}; // بيانات الاستخراج
+let deferredPrompt; // لتثبيت PWA
+
+// ========== إدارة التبويبات ==========
+function openTab(tabId) {
+    // إخفاء جميع محتويات التبويبات
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(tab => tab.classList.remove('active'));
+    
+    // إزالة النشاط من جميع أزرار التبويب
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    
+    // إظهار التبويب المحدد وإضافة النشاط
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// ========== قسم خط الرمل ==========
+(function(){
+    const grid = document.getElementById('grid');
+    const seqSpan = document.getElementById('seq');
+    const resetBtn = document.getElementById('reset');
+    const progressBar = document.getElementById('drawingProgress');
+
+    let currentLine = 0;
+    const dotCounts = new Array(16).fill(0);
+    let lastTimeout = null;
+
+    for(let i=0;i<16;i++){
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        const btn = document.createElement('button');
+        btn.className = 'line-btn';
+        btn.textContent = `الخط ${i+1}`;
+        btn.dataset.index = i;
+
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'dots';
+
+        const res = document.createElement('div');
+        res.className = 'result';
+
+        cell.appendChild(btn);
+        cell.appendChild(dotsWrap);
+        cell.appendChild(res);
+        grid.appendChild(cell);
+
+        btn.addEventListener('click', ()=>{
+            const idx = parseInt(btn.dataset.index);
+
+            if(idx !== currentLine){
+                finalizeLine(currentLine);
+                currentLine = idx;
+            }
+
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            dotsWrap.appendChild(dot);
+            dotCounts[idx]++;
+
+            if(idx === 15){
+                if(lastTimeout) clearTimeout(lastTimeout);
+                lastTimeout = setTimeout(()=>{ finalizeLine(15); }, 10000);
+            }
+            
+            updateProgress();
+        });
+    }
+
+    function finalizeLine(idx){
+        if(idx < 0 || ramlResults[idx] !== null) return;
+        const count = dotCounts[idx];
+        if(count === 0) return;
+        const parity = (count % 2 === 0) ? 2 : 1;
+        ramlResults[idx] = parity;
+
+        const resEl = document.querySelectorAll('.result')[idx];
+        const btn = document.querySelectorAll('.line-btn')[idx];
+        resEl.textContent = parity;
+        resEl.classList.add(parity === 1 ? 'res-1' : 'res-2');
+        btn.disabled = true;
+        btn.style.background = (parity === 1)?'#d5f7d5':'#f7d5d5';
+        updateResults();
+        updateProgress();
+    }
+
+    function updateResults(){
+        seqSpan.textContent = ramlResults.map(v=>v===null?'-':v).join(' | ');
+    }
+    
+    function updateProgress() {
+        const completed = ramlResults.filter(v => v !== null).length;
+        const progress = (completed / 16) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    resetBtn.addEventListener('click', ()=>{
+        dotCounts.fill(0);
+        ramlResults.fill(null);
+        currentLine = 0;
+        if(lastTimeout) clearTimeout(lastTimeout);
+        document.querySelectorAll('.dots').forEach(d=>d.innerHTML='');
+        document.querySelectorAll('.result').forEach(r=>{r.textContent='';r.classList.remove('res-1','res-2');});
+        document.querySelectorAll('.line-btn').forEach(b=>{b.disabled=false;b.style.background='#f6e8cf';});
+        updateResults();
+        updateProgress();
+    });
+
+    updateResults();
+    updateProgress();
+})();
+
+// نقل النتائج من خط الرمل إلى استخراج البيوت
+function transferToExtraction() {
+    // التحقق من اكتمال خط الرمل
+    if (ramlResults.includes(null)) {
+        alert("يرجى إكمال رسم خط الرمل أولاً (جميع الخطوط الـ16)");
+        return;
+    }
+    
+    // نقل النتائج إلى قسم استخراج البيوت
+    for(let i=1;i<=16;i++){
+        document.getElementById('n'+i).value = ramlResults[i-1];
+    }
+    
+    // الانتقال إلى قسم استخراج البيوت
+    openTab('tab2');
+    alert("تم نقل نتائج خط الرمل إلى قسم استخراج البيوت بنجاح!");
+}
+
+// ========== قسم استخراج البيوت ==========
+// تهيئة حقول الإدخال لاستخراج البيوت
+(function(){
+    const extractionInputs = document.getElementById('extractionInputs');
+    for(let i=1;i<=16;i++){
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '1';
+        input.max = '2';
+        input.id = 'n'+i;
+        input.placeholder = i;
+        extractionInputs.appendChild(input);
+        
+        // إضافة سطر جديد كل 4 مدخلات
+        if(i % 4 === 0 && i < 16) {
+            extractionInputs.appendChild(document.createElement('br'));
+        }
+    }
+})();
+
+// دالة مقارنة الأزواج
+function pairCompare(a,b){
+    return (a===b)?2:1;
+}
+
+// استخراج البيوت
+function extractHouses(){
+    const nums = [];
+    for(let i=1;i<=16;i++){
+        const val = parseInt(document.getElementById('n'+i).value);
+        if(val!==1 && val!==2){
+            alert("الرجاء إدخال جميع الأرقام 1 أو 2");
+            return;
+        }
+        nums.push(val);
+    }
+
+    // تكوين الأمهات (كل أم 4 أرقام)
+    const mothers = [
+        nums.slice(0,4),
+        nums.slice(4,8),
+        nums.slice(8,12),
+        nums.slice(12,16)
+    ];
+
+    // تكوين البنات (عمودي من الأمهات)
+    const daughters = [];
+    for(let i=0;i<4;i++){
+        daughters.push([mothers[0][i], mothers[1][i], mothers[2][i], mothers[3][i]]);
+    }
+
+    // تكوين الأخوات
+    const sisters = [
+        mothers[0].map((v,i)=>pairCompare(v,mothers[1][i])),
+        mothers[2].map((v,i)=>pairCompare(v,mothers[3][i])),
+        daughters[0].map((v,i)=>pairCompare(v,daughters[1][i])),
+        daughters[2].map((v,i)=>pairCompare(v,daughters[3][i]))
+    ];
+
+    // تكوين الشاهدين
+    const witnessRight = sisters[0].map((v,i)=>pairCompare(v,sisters[1][i]));
+    const witnessLeft = sisters[2].map((v,i)=>pairCompare(v,sisters[3][i]));
+
+    // القاضي
+    const judge = witnessRight.map((v,i)=>pairCompare(v,witnessLeft[i]));
+
+    // حفظ بيانات الاستخراج للنقل إلى القراءة
+    extractionData = {
+        mothers: mothers,
+        daughters: daughters,
+        sisters: sisters,
+        witnessRight: witnessRight,
+        witnessLeft: witnessLeft,
+        judge: judge
+    };
+
+    // عرض النتائج في جدول
+    const names = ["الأمهات","البنات","الأخوات","الشاهد الأيمن","الشاهد الأيسر","القاضي"];
+    const values = [mothers,daughters,sisters,[witnessRight],[witnessLeft],[judge]];
+
+    let html = "<table class='extraction-table'><tr><th>الاسم</th><th>الأرقام</th></tr>";
+    for(let i=0;i<names.length;i++){
+        if(Array.isArray(values[i][0][0])){ // nested check
+            for(let j=0;j<values[i].length;j++){
+                html+="<tr><td>"+names[i]+" "+(j+1)+"</td><td>"+values[i][j].join("")+"</td></tr>";
+            }
+        } else {
+            for(let j=0;j<values[i].length;j++){
+                html+="<tr><td>"+names[i]+" "+(j+1)+"</td><td>"+values[i][j].join("")+"</td></tr>";
+            }
+        }
+    }
+    html+="</table>";
+    document.getElementById("extractionResult").innerHTML = html;
+}
+
+// تنزيل نتيجة الاستخراج
+function downloadExtraction(){
+    const resultText = document.getElementById("extractionResult").innerText;
+    if (!resultText || resultText.trim() === "") {
+        alert("يرجى استخراج البيوت أولاً");
+        return;
+    }
+    
+    const blob = new Blob([resultText], {type: "text/plain;charset=utf-8"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "البيوت_الإدريسية.txt";
+    link.click();
+}
+
+// حفظ البيانات محلياً
+function saveToLocalStorage() {
+    const nums = [];
+    for(let i=1;i<=16;i++){
+        const val = parseInt(document.getElementById('n'+i).value);
+        if(val!==1 && val!==2){
+            alert("الرجاء إدخال جميع الأرقام 1 أو 2 أولاً");
+            return;
+        }
+        nums.push(val);
+    }
+    
+    localStorage.setItem('ramlData', JSON.stringify(nums));
+    alert("تم حفظ البيانات محلياً بنجاح!");
+}
+
+// تحميل البيانات المحفوظة
+function loadFromLocalStorage() {
+    const savedData = localStorage.getItem('ramlData');
+    if (!savedData) {
+        alert("لا توجد بيانات محفوظة");
+        return;
+    }
+    
+    const nums = JSON.parse(savedData);
+    for(let i=1;i<=16;i++){
+        document.getElementById('n'+i).value = nums[i-1];
+    }
+    alert("تم تحميل البيانات المحفوظة بنجاح!");
+}
+
+// نقل النتائج من الاستخراج إلى القراءة
+function transferToReading() {
+    if (!extractionData.judge || extractionData.judge.length === 0) {
+        alert("يرجى استخراج البيوت أولاً");
+        return;
+    }
+    
+    // تعيين القاضي والشاهدين في قسم القراءة
+    document.getElementById('judgeShape').value = extractionData.judge.join('');
+    document.getElementById('witnessRShape').value = extractionData.witnessRight.join('');
+    document.getElementById('witnessLShape').value = extractionData.witnessLeft.join('');
+    
+    // الانتقال إلى قسم القراءة
+    openTab('tab3');
+    alert("تم نقل نتائج الاستخراج إلى قسم القراءة بنجاح!");
+}
+
+// ========== قسم القراءة والتفسير ==========
+// قاموس الأشكال الإدريسية الأصلية (من المراجع التقليدية)
+const ramlShapes = {
+    '1111': { 
+        name: 'البياض', 
+        nature: 'سعيد',
+        interpretation: 'الخير الكثير، النجاح، البدايات الميمونة، الرزق الواسع'
+    },
+    '2222': { 
+        name: 'السواد', 
+        nature: 'نحس',
+        interpretation: 'العقبات، التأخير، الصعوبات، الاحتياج للصبر'
+    },
+    '1212': { 
+        name: 'الاجتماع', 
+        nature: 'سعيد',
+        interpretation: 'التوافق، الاجتماع على الخير، التعاون المثمر'
+    },
+    '2121': { 
+        name: 'الانصراف', 
+        nature: 'نحس',
+        interpretation: 'الفراق، الانفصال، عدم التوافق، الخلاف'
+    },
+    '1221': { 
+        name: 'الرجل', 
+        nature: 'سعيد',
+        interpretation: 'القوة، الحزم، النجاح بالجد والعمل'
+    },
+    '2112': { 
+        name: 'المرأة', 
+        nature: 'سعيد',
+        interpretation: 'الرحمة، العطف، الخير من جهة الأنثى'
+    },
+    '1122': { 
+        name: 'القبول', 
+        nature: 'سعيد',
+        interpretation: 'القبول والتيسير، فتح الأبواب'
+    },
+    '2211': { 
+        name: 'الخارج', 
+        nature: 'متوسط',
+        interpretation: 'الانتقال من حال إلى حال، التغيير'
+    },
+    '1112': { 
+        name: 'الداخل', 
+        nature: 'متوسط',
+        interpretation: 'الدخول في أمر جديد، البدء'
+    },
+    '2221': { 
+        name: 'النقي', 
+        nature: 'سعيد',
+        interpretation: 'النقاء، الصفاء، الخير من الأرض'
+    },
+    '1211': { 
+        name: 'الطريق', 
+        nature: 'سعيد',
+        interpretation: 'السفر، الحركة، التغيير الإيجابي'
+    },
+    '2122': { 
+        name: 'العقبة', 
+        nature: 'نحس',
+        interpretation: 'العقبات الصغيرة، التأخير المؤقت'
+    },
+    '1121': { 
+        name: 'العتبة', 
+        nature: 'سعيد',
+        interpretation: 'الاستقرار، الثبات، بناء الأسس'
+    },
+    '2212': { 
+        name: 'الرفض', 
+        nature: 'نحس',
+        interpretation: 'الرفض، عدم القبول، التعطيل'
+    },
+    '1222': { 
+        name: 'الذنب', 
+        nature: 'نحس',
+        interpretation: 'الخطأ، الندم، العواقب'
+    },
+    '2111': { 
+        name: 'النصرة', 
+        nature: 'سعيد',
+        interpretation: 'النصر، التغلب على الصعاب'
+    }
+};
+
+// دالة مساعدة للتحقق من الأرقام وإزالة المسافات
+function sanitizeInput(input) {
+    return input.replace(/[^12]/g, '').trim();
+}
+
+/**
+ * دالة تحسب عدد الخانات المتطابقة بين شكلين.
+ */
+function countMatches(shape1, shape2) {
+    let count = 0;
+    for (let i = 0; i < 4; i++) {
+        if (shape1[i] === shape2[i]) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// دالة تحليل الشكل
+function analyzeShape(shape) {
+    return ramlShapes[shape] || { 
+        name: 'غير معروف', 
+        nature: 'غير محدد',
+        interpretation: 'لا يوجد تفسير معروف لهذا الشكل'
+    };
+}
+
+// دالة القراءة الرئيسية
+function readRamlLine() {
+    const js = sanitizeInput(document.getElementById('judgeShape').value);
+    const wrs = sanitizeInput(document.getElementById('witnessRShape').value);
+    const wls = sanitizeInput(document.getElementById('witnessLShape').value);
+    const resultArea = document.getElementById('reading-result');
+
+    // التحقق من صحة الإدخالات
+    if ([js, wrs, wls].some(s => s.length !== 4) || ![js, wrs, wls].every(s => /^[12]{4}$/.test(s))) {
+        resultArea.innerHTML = "<p class='failure'>⚠️ خطأ في الإدخال: تأكد من إدخال 4 أرقام (1 أو 2) لكل حقل.</p>";
+        return;
+    }
+
+    let output = "";
+
+    // 1. فحص صدق الخط (3 أو 4 خانات مطابقة)
+    const matchesR = countMatches(js, wrs);
+    const matchesL = countMatches(js, wls);
+    const isLineTrue = (matchesR >= 3) || (matchesL >= 3);
+
+    output += "<h2>📊 فحص صدق الخط (القاعدة الإدريسية)</h2>";
+    if (isLineTrue) {
+        output += `<p>✅ <strong>النتيجة: الخط <span class='success'>صادق وموثوق.</span></strong></p>`;
+        output += `<p><strong>التفسير:</strong> القاضي يوافق أحد الشاهدين في ${Math.max(matchesR, matchesL)} من 4 خانات.</p>`;
+    } else {
+        output += `<p>❌ <strong>النتيجة: الخط <span class='failure'>غير صادق.</span></strong></p>`;
+        output += `<p><strong>التفسير:</strong> القاضي لا يوافق أي من الشاهدين في 3 خانات فأكثر.</p>`;
+    }
+
+    // 2. قاعدة الإجابة بنعم أو لا
+    output += "<h2>❓ قاعدة الإجابة بنعم أو لا</h2>";
+    
+    // تطبيق القاعدة الصحيحة للإجابة بنعم أو لا
+    const hasSimilarity = (matchesR >= 3) || (matchesL >= 3);
+    
+    if (hasSimilarity) {
+        output += `<p>✅ <strong>الإجابة النهائية: <span class='success'>نعم.</span></strong></p>`;
+    } else {
+        output += `<p>❌ <strong>الإجابة النهائية: <span class='failure'>لا.</span></strong></p>`;
+    }
+
+    // 3. تحليل الأشكال (إضافة أصلية من علم الرمل)
+    output += "<h2>🔍 تحليل الأشكال (من علم الرمل الأصلي)</h2>";
+    
+    const judgeAnalysis = analyzeShape(js);
+    const witnessRAnalysis = analyzeShape(wrs);
+    const witnessLAnalysis = analyzeShape(wls);
+    
+    output += `<div class="shape-analysis">
+        <div class="shape-title">القاضي (${js}) - ${judgeAnalysis.name}</div>
+        <p><strong>الطبيعة:</strong> <span class="${judgeAnalysis.nature === 'سعيد' ? 'success' : judgeAnalysis.nature === 'نحس' ? 'failure' : 'neutral'}">${judgeAnalysis.nature}</span></p>
+        <p><strong>التفسير:</strong> ${judgeAnalysis.interpretation}</p>
+    </div>`;
+    
+    output += `<div class="shape-analysis">
+        <div class="shape-title">الشاهد الأيمن (${wrs}) - ${witnessRAnalysis.name}</div>
+        <p><strong>الطبيعة:</strong> <span class="${witnessRAnalysis.nature === 'سعيد' ? 'success' : witnessRAnalysis.nature === 'نحس' ? 'failure' : 'neutral'}">${witnessRAnalysis.nature}</span></p>
+        <p><strong>التفسير:</strong> ${witnessRAnalysis.interpretation}</p>
+    </div>`;
+    
+    output += `<div class="shape-analysis">
+        <div class="shape-title">الشاهد الأيسر (${wls}) - ${witnessLAnalysis.name}</div>
+        <p><strong>الطبيعة:</strong> <span class="${witnessLAnalysis.nature === 'سعيد' ? 'success' : witnessLAnalysis.nature === 'نحس' ? 'failure' : 'neutral'}">${witnessLAnalysis.nature}</span></p>
+        <p><strong>التفسير:</strong> ${witnessLAnalysis.interpretation}</p>
+    </div>`;
+
+    // 4. العلاقة بين القاضي والشاهدين (إضافة أصلية)
+    output += "<h2>🔄 العلاقة بين القاضي والشاهدين</h2>";
+    
+    if (matchesR >= 3) {
+        output += `<p>✅ <strong>توافق قوي مع الشاهد الأيمن:</strong> هذا يشير إلى أن الأساس قوي والماضي يدعم النتيجة.</p>`;
+    }
+    
+    if (matchesL >= 3) {
+        output += `<p>✅ <strong>توافق قوي مع الشاهد الأيسر:</strong> هذا يشير إلى أن المستقبل مبشر والعاقبة حسنة.</p>`;
+    }
+    
+    if (matchesR < 3 && matchesL < 3) {
+        output += `<p>⚠️ <strong>عدم توافق:</strong> القاضي لا يتوافق بشدة مع أي من الشاهدين، مما قد يشير إلى اضطراب في الأمر.</p>`;
+    }
+
+    // 5. التوقعات العامة بناءً على طبيعة القاضي (إضافة أصلية)
+    output += "<h2>📈 التوقعات العامة</h2>";
+    
+    if (judgeAnalysis.nature === 'سعيد') {
+        output += `<p>✨ <strong>التوقعات إيجابية:</strong> الحكم النهائي مبشر بالخير والنجاح.</p>`;
+    } else if (judgeAnalysis.nature === 'نحس') {
+        output += `<p>⚠️ <strong>التوقعات تحتاج حذراً:</strong> الحكم النهائي ينذر بصعوبات تحتاج للصبر.</p>`;
+    } else {
+        output += `<p>⚖️ <strong>التوقعات متوسطة:</strong> الحكم النهائي يحتاج جهداً وإرادة.</p>`;
+    }
+
+    resultArea.innerHTML = output;
+}
+
+// ========== الأوقات والمواسم ==========
+// دالة لعرض التاريخ الحالي
+function displayCurrentDate() {
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateString = now.toLocaleDateString('ar-EG', options);
+    document.getElementById('currentDate').textContent = dateString;
+    
+    // حساب التاريخ الهجري (تقريبي)
+    const hijriDate = calculateHijriDate(now);
+    document.getElementById('hijriDate').textContent = hijriDate;
+}
+
+// دالة لحساب التاريخ الهجري (تقريبي)
+function calculateHijriDate(gregorianDate) {
+    // هذا حساب تقريبي للتاريخ الهجري
+    const hijriYear = Math.floor((gregorianDate.getFullYear() - 622) * (33/32));
+    const hijriMonths = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 
+                         'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+    
+    // حساب الشهر الهجري (تقريبي)
+    const daysSinceHijri = Math.floor((gregorianDate - new Date(622, 6, 16)) / (1000 * 60 * 60 * 24));
+    const hijriMonthIndex = Math.floor((daysSinceHijri % 354) / 29.5);
+    const hijriMonth = hijriMonths[hijriMonthIndex];
+    
+    // حساب اليوم الهجري (تقريبي)
+    const hijriDay = Math.floor((daysSinceHijri % 354) % 29.5) + 1;
+    
+    return `${hijriDay} ${hijriMonth} ${hijriYear} هـ`;
+}
+
+// ========== الوضع الليلي وإعدادات التخصيص ==========
+document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+});
+
+document.getElementById('fontSizeToggle').addEventListener('click', function() {
+    const currentSize = parseInt(getComputedStyle(document.body).fontSize);
+    if (currentSize === 16) {
+        document.body.style.fontSize = '18px';
+        localStorage.setItem('fontSize', '18');
+    } else {
+        document.body.style.fontSize = '16px';
+        localStorage.setItem('fontSize', '16');
+    }
+});
+
+// ========== PWA Installation ==========
+window.addEventListener('beforeinstallprompt', (e) => {
+    // منع المتصفح من إظهار رسالة التثبيت التلقائية
+    e.preventDefault();
+    // تخزين الحدث حتى نريد عرض زر التثبيت
+    deferredPrompt = e;
+    // عرض زر التثبيت
+    document.getElementById('installButton').style.display = 'block';
+});
+
+document.getElementById('installButton').addEventListener('click', async () => {
+    if (deferredPrompt) {
+        // عرض رسالة التثبيت
+        deferredPrompt.prompt();
+        // انتظار اختيار المستخدم
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            document.getElementById('installButton').style.display = 'none';
+        }
+        deferredPrompt = null;
+    }
+});
+
+// ========== Service Worker Registration ==========
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+            .then((registration) => {
+                console.log('Service Worker registered: ', registration);
+            })
+            .catch((registrationError) => {
+                console.log('Service Worker registration failed: ', registrationError);
+            });
+    });
+}
+
+// ========== تهيئة الصفحة عند التحميل ==========
+window.onload = function() {
+    displayCurrentDate();
+    
+    // استعادة إعدادات المستخدم
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+    }
+    
+    if (localStorage.getItem('fontSize')) {
+        document.body.style.fontSize = localStorage.getItem('fontSize') + 'px';
+    }
+};
+</script>
+
+<script>
+// ========== ملف manifest.json (مضمن في الصفحة) ==========
+const manifest = {
+  "name": "النظام المتكامل لخط الرمل الإدريسي",
+  "short_name": "خط الرمل الإدريسي",
+  "description": "أداة متكاملة لرسم خط الرمل واستخراج البيوت الإدريسية وقراءة النتائج وفق القواعد الأصلية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a237e",
+  "theme_color": "#1a237e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMxYTIzN2UiLz4KPHBhdGggZD0iTTk2IDQ0TDE0NCA5Mkg0OEw5NiA0NFoiIGZpbGw9IiNmZmQ3MDAiLz4KPHBhdGggZD0iTTk2IDE0OEw0OCA5NkgxNDRMOTYgMTQ4WiIgZmlsbD0iI2ZmZDcwMCIvPgo8Y2lyY2xlIGN4PSI5NiIgY3k9IjEyMCIgcj0iMTYiIGZpbGw9IiNmZmQ3MDAiLz4KPC9zdmc+Cg==",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iNjQiIGZpbGw9IiMxYTIzN2UiLz4KPHBhdGggZD0iTTI1NiAxMTZMMzg0IDI0NEgxMjhMMjU2IDExNloiIGZpbGw9IiNmZmQ3MDAiLz4KPHBhdGggZD0iTTI1NiAzOTZMMTI4IDI0NEgzODRMMjU2IDM5NloiIGZpbGw9IiNmZmQ3MDAiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzIwIiByPSI0OCIgZmlsbD0iI2ZmZDcwMCIvPgo8L3N2Zz4K",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+};
+
+// ========== Service Worker (مضمن في الصفحة) ==========
+const serviceWorkerCode = `
+// اسم الـ cache
+const CACHE_NAME = 'raml-edrisi-v1';
+
+// الملفات التي سيتم تخزينها في الـ cache
+const urlsToCache = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/script.js'
+];
+
+// تثبيت Service Worker
+self.addEventListener('install', function(event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(function(cache) {
+        return cache.addAll(urlsToCache);
+      })
+  );
+});
+
+// تفعيل Service Worker
+self.addEventListener('activate', function(event) {
+  event.waitUntil(
+    caches.keys().then(function(cacheNames) {
+      return Promise.all(
+        cacheNames.map(function(cacheName) {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
+  );
+});
+
+// اعتراض الطلبات
+self.addEventListener('fetch', function(event) {
+  event.respondWith(
+    caches.match(event.request)
+      .then(function(response) {
+        // إذا وجد الملف في الـ cache، نعيده
+        if (response) {
+          return response;
+        }
+        
+        // إذا لم نجده، نحمله من الشبكة
+        return fetch(event.request).then(
+          function(response) {
+            // التحقق من أن الرد صالح للتخزين
+            if(!response || response.status !== 200 || response.type !== 'basic') {
+              return response;
+            }
+
+            // نسخ الرد للتخزين في الـ cache
+            var responseToCache = response.clone();
+
+            caches.open(CACHE_NAME)
+              .then(function(cache) {
+                cache.put(event.request, responseToCache);
+              });
+
+            return response;
+          }
+        );
+      })
+    );
+});
+`;
+
+// إنشاء عناصر الـ manifest و service worker ديناميكياً
+document.addEventListener('DOMContentLoaded', function() {
+  // إنشاء رابط لملف manifest
+  const manifestLink = document.createElement('link');
+  manifestLink.rel = 'manifest';
+  manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(manifestLink);
+  
+  // تسجيل service worker
+  if ('serviceWorker' in navigator) {
+    const blob = new Blob([serviceWorkerCode], {type: 'application/javascript'});
+    const url = URL.createObjectURL(blob);
+    
+    navigator.serviceWorker.register(url)
+      .then(function(registration) {
+        console.log('Service Worker registered with scope: ', registration.scope);
+      })
+      .catch(function(error) {
+        console.log('Service Worker registration failed: ', error);
+      });
+  }
+});
+</script>
+</body>
+</html>
